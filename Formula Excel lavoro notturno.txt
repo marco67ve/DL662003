@@ -1,0 +1,38 @@
+Formula Excel lavoro notturno D.L.66/2003
+
+Per calcolare la differenza tra due orari, anche se passano per la mezzanotte: =RESTO(G4-F4; 1) * 24
+questa formula restituisce sempre il numero corretto di ore (es. dalle 22:00 alle 02:00 ti darà 4)
+
+=SE(E(H4>=7;O(E(F4<=1/24;G4>=4/24);E(F4<=2/24;G4>=5/24);E(F4>G4;G4>=3/24);E(F4>G4;F4<=2/24)));1;0)
+
+=SE(
+  E(
+    H4>=7;                          ; Almeno 7 ore totali
+    O(
+      E(F4<=1/24; G4>=4/24);        ; Caso 1: Inizia 00:00-01:00, finisce dopo le 04:00
+      E(F4<=2/24; G4>=5/24);        ; Caso 2: Inizia 00:00-02:00, finisce dopo le 05:00
+      E(F4>G4; G4>=3/24);           ; Caso 3: Turno notturno, finisce dopo le 03:00
+      E(F4>G4; F4<=2/24)            ; Caso 4: Turno notturno, inizia prima delle 02:00
+    )
+  );
+  1;
+  0
+)
+
+TESTATA su Basic puro con 1440 input:
+
+REM Non mi fido delle funzioni complesse
+REM Enumero TUTTI i casi possibili
+
+[...]
+
+IF ore >= 7 THEN
+    IF (ingresso <= 1 AND uscita >= 4) THEN GOTO 100
+    IF (ingresso <= 2 AND uscita >= 5) THEN GOTO 100
+    IF (ingresso > uscita AND uscita >= 3) THEN GOTO 100
+    IF (ingresso > uscita AND ingresso <= 2) THEN GOTO 100
+    GOTO 200
+100 PRINT "Lavoro notturno: SI"
+    GOTO 300
+200 PRINT "Lavoro notturno: NO"
+300 END
